@@ -40,20 +40,21 @@ The module exports only one class: RobotRules.  Sample usage follows:
 
   rr = RobotRules.RobotRules('MOMspider/1.0')
 
-  import urllib
+  import urllib.request
+import urllib
   
   url = 'http://some.place/robots.txt'
-  robots_txt = urllib.urlopen(url).read()
+  robots_txt = urllib.request.urlopen(url).read()
   rr.parse(url, robots_txt)
 
   url = 'http://some.other.place/robots.txt'
-  robots_txt = urllib.urlopen(url).read()
+  robots_txt = urllib.request.urlopen(url).read()
   rr.parse(url, robots_txt)
 
   # Now we are able to check if a URL is valid for those servers that
   # we have obtained and parsed "robots.txt" files for.
   if rr->allowed(url):
-      c = urllib.urlopen(url).read()
+      c = urllib.request.urlopen(url).read()
       ...
 """
 
@@ -63,8 +64,7 @@ __version__ = "$Revision: 1.2 $"
 import re
 import sys
 import time
-import string
-import urlparse
+import urllib.parse as urlparse
 
 class RobotRules:
 
@@ -159,7 +159,7 @@ class RobotRules:
 
     def is_me(self, ua):
         """Return 1 if the given name matches the name of this robot"""
-        if string.find(ua, self.agent()) >= 0:
+        if ua.find(self.agent()) >= 0:
           return 1
 
     def allowed(self, url):
@@ -171,7 +171,7 @@ class RobotRules:
         
         str = urlparse.urlunparse(urlparse.urlparse(url))
         for rule in self.rules(netloc):
-            if string.find(str, rule) == 0:
+            if str.find(rule) == 0:
                 return 0
         return 1
 
@@ -192,11 +192,11 @@ class RobotRules:
     def visit(self, netloc, time = None):
         if not time:
             time = time.time()
-        if not self.loc.has_key(netloc):
+        if not netloc in self.loc:
             self.loc[netloc] = {}
         self.loc[netloc]['last'] = time
 
-        if not self.loc[netloc].has_key('count'):
+        if not 'count' in self.loc[netloc]:
             self.loc[netloc]['count'] = 0
         count = self.loc[netloc]['count']
         if not count:
@@ -205,23 +205,23 @@ class RobotRules:
             count = count + 1
 
     def no_visits(self, netloc):
-        if not self.loc.has_key(netloc):
+        if not netloc in self.loc:
             self.loc[netloc] = {}
-        if not self.loc[netloc].has_key('count'):
+        if not 'count' in self.loc[netloc]:
             self.loc[netloc]['count'] = 0
         return self.loc[netloc]['count']
 
     def last_visit(self, netloc):
-        if not self.loc.has_key(netloc):
+        if not netloc in self.loc:
             self.loc[netloc] = {}
-        if not self.loc[netloc].has_key('last'):
+        if not 'last' in self.loc[netloc]:
             self.loc[netloc]['last'] = 0
         return self.loc[netloc]['last']
         
     def fresh_until(self, netloc, fresh_until = None):
-        if not self.loc.has_key(netloc):
+        if not netloc in self.loc:
             self.loc[netloc] = {}
-        if not self.loc[netloc].has_key('fresh'):
+        if not 'fresh' in self.loc[netloc]:
             self.loc[netloc]['fresh'] = 0
         old = self.loc[netloc]['fresh']
         if fresh_until:
@@ -229,26 +229,26 @@ class RobotRules:
         return old
         
     def push_rules(self, netloc, rules):
-        if not self.loc.has_key(netloc):
+        if not netloc in self.loc:
             self.loc[netloc] = {}
-        if not self.loc[netloc].has_key('rules'):
+        if not 'rules' in self.loc[netloc]:
             self.loc[netloc]['rules'] = []
         self.loc[netloc]['rules'] = self.loc[netloc]['rules'] + rules
         
     def clear_rules(self, netloc):
-        if not self.loc.has_key(netloc):
+        if not netloc in self.loc:
             self.loc[netloc] = {}
         self.loc[netloc]['rules'] = []
         
     def rules(self, netloc):
-        if not self.loc.has_key(netloc):
+        if not netloc in self.loc:
             self.loc[netloc] = {}
-        if not self.loc[netloc].has_key('rules'):
+        if not 'rules' in self.loc[netloc]:
             self.loc[netloc]['rules'] = []
         return self.loc[netloc]['rules']
             
     def dump(self):
-        print 'User-agent', ':', self.ua
+        print('User-agent', ':', self.ua)
         for key in self.loc.keys():
             rules = self.rules(key)
-            print key, ':', rules
+            print(key, ':', rules)
