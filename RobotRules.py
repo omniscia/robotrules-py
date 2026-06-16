@@ -18,7 +18,7 @@
 # USA
 #
 # This software is maintained by Vivake (vivakeATomniscia.org) and is available at:
-#     /~vivake/python/RobotRules.py
+#     https://omniscia.org/python/robotrules
 
 """ RobotRules - parses robots.txt files
 
